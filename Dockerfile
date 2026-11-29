@@ -60,6 +60,9 @@ RUN chmod -R a+rX /app
 USER app
 
 FROM system AS runtime
+# The app does not need pip at runtime, and pip's vendored packages (listed in its SBOM)
+# show up in the Trivy scan.
+RUN pip uninstall -y pip
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
