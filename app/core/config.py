@@ -1,8 +1,9 @@
 import socket
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -81,6 +82,17 @@ class Settings(BaseSettings):
     oidc_client_secret: SecretStr | None = None
     # Expected `aud` in access tokens; defaults to the client id.
     oidc_audience: str | None = None
+
+    # --- build info (set by the Dockerfile from CI build args; shown on /ui/about) ---
+    build_version: str = "dev"
+    build_commit: str | None = None
+    build_date: datetime | None = None
+
+    @field_validator("build_commit", "build_date", mode="before")
+    @classmethod
+    def _empty_build_arg(cls, value: object) -> object:
+        # Docker sets an ENV from an unset build arg to "".
+        return None if value == "" else value
 
     @property
     def openbao_enabled(self) -> bool:

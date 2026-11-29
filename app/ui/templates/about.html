@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}About · lamplighter{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>About lamplighter</h1>
+  <a class="button secondary" href="{{ a.repository_url }}" target="_blank" rel="noopener">GitHub</a>
+</div>
+<section class="card">
+  <p class="muted">Runs Ansible playbooks from Git on a schedule and on demand.</p>
+  <dl class="meta">
+    <div><dt>Version</dt><dd class="mono">
+      {% if a.release_url %}<a href="{{ a.release_url }}" target="_blank" rel="noopener">{{ a.version }}</a>
+      {% else %}{{ a.version }} <span class="muted">(not a release)</span>{% endif %}</dd></div>
+    <div><dt>Commit</dt><dd class="mono">
+      {% if a.commit_url %}<a href="{{ a.commit_url }}" target="_blank" rel="noopener" title="{{ a.commit }}">{{ a.commit[:12] }}</a>
+      {% else %}–{% endif %}</dd></div>
+    <div><dt>Built (UTC)</dt><dd class="mono">{{ a.build_date | dt or '–' }}</dd></div>
+    <div><dt>Source</dt><dd><a href="{{ a.repository_url }}" target="_blank" rel="noopener">{{ a.repository_url | replace('https://', '') }}</a></dd></div>
+  </dl>
+</section>
+
+<h2 class="section">Runtime</h2>
+<section class="card">
+  <dl class="meta">
+    <div><dt>Python</dt><dd class="mono">{{ a.python }}</dd></div>
+    <div><dt>ansible-core</dt><dd class="mono">{{ a.ansible_core }}</dd></div>
+    <div><dt>ansible-runner</dt><dd class="mono">{{ a.ansible_runner }}</dd></div>
+    <div><dt>PostgreSQL</dt><dd class="mono">{{ a.postgres }}</dd></div>
+  </dl>
+</section>
+
+<h2 class="section">Standard collections</h2>
+<p class="muted">In the image and available to every playbook. A project can add or override
+  collections with its own <span class="mono">collections/requirements.yml</span>.</p>
+<table class="grid">
+  <thead><tr><th>Collection</th><th>Version</th></tr></thead>
+  <tbody>
+  {% for c in a.collections %}
+    <tr><td class="mono">{{ c.name }}</td><td class="mono">{{ c.version }}</td></tr>
+  {% else %}
+    <tr><td colspan="2" class="empty">None found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

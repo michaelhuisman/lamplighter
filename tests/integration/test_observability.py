@@ -234,6 +234,7 @@ def test_ui_pages_render(ui: httpx.Client, env: Env) -> None:
     run = env.wait(env.launch(template)["id"])
     for path in (
         "/dashboard",
+        "/about",
         "/runs",
         "/templates",
         "/schedules",
