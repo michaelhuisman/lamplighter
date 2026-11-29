@@ -2,7 +2,7 @@
 # Stages: system (OS + runtime dependencies) -> dev-deps (+ tooling) -> dev (+ code, tests)
 #                                            -> runtime (+ code; default target)
 # Dependencies come before the code, so a code change does not trigger a pip install.
-FROM docker.io/library/python:3.12-slim AS system
+FROM docker.io/library/python:3.13-slim AS system
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -60,6 +60,9 @@ RUN chmod -R a+rX /app
 USER app
 
 FROM system AS runtime
+# The app does not need pip at runtime, and pip's vendored packages (listed in its SBOM)
+# show up in the Trivy scan.
+RUN pip uninstall -y pip
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app

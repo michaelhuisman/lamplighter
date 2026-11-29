@@ -55,7 +55,7 @@ lamplighter_oidc_client_secret: ""
 lamplighter_oidc_audience: ""
 
 # --- postgres ----------------------------------------------------------------------
-lamplighter_postgres_image: docker.io/library/postgres:18.6
+lamplighter_postgres_image: docker.io/library/postgres:18.7
 
 # --- backup ------------------------------------------------------------------------
 lamplighter_backup_enabled: true

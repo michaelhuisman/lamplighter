@@ -25,7 +25,7 @@ x-app: &app
 
 services:
   postgres:
-    image: docker.io/library/postgres:18.6
+    image: docker.io/library/postgres:18.7
     # A frozen (not crashed) leader loses its advisory lock within ~15s.
     command:
       - postgres
@@ -74,7 +74,7 @@ services:
 
   # Dev only. Realm, clients and test users from .dev/keycloak (scripts/dev-keys.sh).
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.2
     command: ["start-dev", "--import-realm"]
     environment:
       KC_HOSTNAME: http://localhost:8080
@@ -159,7 +159,7 @@ services:
 
   # Dev only: in-memory OpenBao. Its content comes from openbao-init (dev/openbao/init.sh).
   openbao:
-    image: quay.io/openbao/openbao:2.7.1
+    image: quay.io/openbao/openbao:2.7.3
     command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
     env_file:
       - .dev/secrets/openbao/server.env # root token, dev only
@@ -170,7 +170,7 @@ services:
       retries: 30
 
   openbao-init:
-    image: quay.io/openbao/openbao:2.7.1
+    image: quay.io/openbao/openbao:2.7.3
     entrypoint: ["sh", "/init/init.sh"]
     env_file:
       - .dev/secrets/openbao/init.env
@@ -217,7 +217,7 @@ services:
 
   # Receives webhooks; tests read /received and can force failures via /fail.
   webhook-sink:
-    image: docker.io/library/python:3.12-slim
+    image: docker.io/library/python:3.13-slim
     command: ["python", "/sink/server.py"]
     volumes:
       - ./dev/webhook-sink:/sink:ro

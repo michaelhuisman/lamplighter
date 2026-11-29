@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/michaelhuisman/lamplighter/actions/workflows/ci.yml"><img src="https://github.com/michaelhuisman/lamplighter/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <img src="https://img.shields.io/badge/python-3.12-3776AB" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/python-3.13-3776AB" alt="Python 3.13">
   <img src="https://img.shields.io/badge/postgres-18-4169E1" alt="Postgres 18">
   <a href="https://github.com/michaelhuisman/lamplighter/pkgs/container/lamplighter"><img src="https://img.shields.io/badge/image-ghcr.io-2496ED" alt="Container image"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
@@ -91,7 +91,7 @@ The supported way to run lamplighter in production is the Ansible role in
   config is in [`docs/deploy/nginx.conf`](docs/deploy/nginx.conf).
 - **OpenBao** (or Vault) for the credentials that playbooks use.
 - Optional: **Keycloak** (or another OIDC provider) for single sign-on.
-- On your own machine: Python 3.12+ with `ansible-core`.
+- On your own machine: Python 3.13+ with `ansible-core`.
 
 ### 1. Prepare OpenBao
 
@@ -233,6 +233,29 @@ updated one after the other. A worker that is busy finishes its playbook before 
 replaced (at most `lamplighter_worker_stop_grace`, 1 hour by default), while the other
 worker keeps picking up runs. Running playbooks are never interrupted.
 
+**Upgrading to Python 3.13 and ansible-core 2.22.** The image and the deploy tooling
+moved to Python 3.13, ansible-core 2.22 and `community.general` 14. There is no schema
+change, so going back to the previous tag works.
+
+1. ansible-core 2.22 needs Python 3.13 on your own machine. Recreate the virtualenv you
+   deploy from, and upgrade the collections (without `--upgrade` the old
+   `community.docker` stays):
+
+   ```bash
+   cd lamplighter/deploy
+   python3.13 -m venv .venv && . .venv/bin/activate
+   pip install -r requirements.txt
+   ansible-galaxy collection install -r requirements.yml --upgrade
+   ```
+
+2. Check your playbooks against the changes in the standard set (see
+   [Ansible collections](#ansible-collections)) and the ansible-core 2.22 porting guide.
+   A project that is not ready yet pins `community.general` 13.5.0 in its own
+   `collections/requirements.yml`.
+3. Deploy with the new tag as above. The first run of a project with its own
+   `collections/requirements.yml` installs its collections again, because the cache is
+   per ansible-core version.
+
 ### Backup and restore
 
 A daily `pg_dump` runs from a systemd timer; the dumps are in `/opt/lamplighter/backups`.
@@ -276,6 +299,11 @@ collections:
     version: 12.0.0         # overrides the image's version for this project
 ```
 
+The standard set has `community.general` 14, in which the `keycloak_*` modules redirect to
+`middleware_automation.keycloak` and `jboss`, `linode` and `layman` are gone. A project
+that still needs them pins `community.general` 13.5.0 (or adds
+`middleware_automation.keycloak`) in its own requirements file.
+
 Before a run, the worker installs these with `ansible-galaxy` into a shared cache (one
 directory per unique `collections/` content). Only the first run waits; the run log shows
 a line like "Collections from collections/requirements.yml: cached". A project's
@@ -293,7 +321,7 @@ the installation fails, the run ends as `error` with the reason.
 
 ## Development
 
-Everything runs in containers; you don't need Python 3.12 locally. The project uses
+Everything runs in containers; you don't need Python 3.13 locally. The project uses
 Podman (Docker works too).
 
 ```bash
