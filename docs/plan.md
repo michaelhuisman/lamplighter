@@ -262,7 +262,7 @@ GET   /ui/...                           server-rendered UI (Jinja2 + htmx)
 
 ## Dev environment (`compose.dev.yml`)
 
-- `postgres`: Postgres 18 (image `postgres:18.6`). The volume belongs on
+- `postgres`: Postgres 18 (image `postgres:18.7`). The volume belongs on
   `/var/lib/postgresql`; from 18 on PGDATA is `/var/lib/postgresql/18/docker`. An upgrade
   from an older major version goes via `pg_dump`/restore or `pg_upgrade`, not by just
   swapping the image.
@@ -378,7 +378,7 @@ CSRF) and **4b** OpenBao (credentials, git tokens, webhook URLs)._
 - **Audit:** recorded in the same transaction as the change.
 - **CLI:** `python -m app create-user <name> --role admin` (password via prompt or
   stdin) and `python -m app create-token <name> --name <x>`.
-- **Dev:** Keycloak 26.8.1 with a realm import. The client secret and the test passwords
+- **Dev:** Keycloak 26.8.2 with a realm import. The client secret and the test passwords
   are generated in `.dev/` by `scripts/dev-keys.sh`.
 
 **Details 4b**
@@ -413,7 +413,7 @@ CSRF) and **4b** OpenBao (credentials, git tokens, webhook URLs)._
   only logs a warning, the TTL limits the damage). Orphan, because a child of the AppRole
   token would be revoked as soon as that token expires or is replaced mid-run. The
   worker's own policy only gets `update` on `auth/token/create/lamplighter-run`.
-- **Dev:** OpenBao 2.7.1 in dev mode with `openbao-init` (policies, AppRoles with TTL 60s
+- **Dev:** OpenBao 2.7.3 in dev mode with `openbao-init` (policies, AppRoles with TTL 60s
   and max 300s, dev secrets). Dev also has a KV v2 mount `ansible` with
   the policy `ansible-read`, the token role and a secret `ansible/dev/lamplighter`. Plus a `git-http` container (git http-backend with basic
   auth). `scripts/it-secret-scan.sh` searches the container logs for all dev secrets.

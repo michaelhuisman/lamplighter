@@ -1,5 +1,5 @@
 # Only target for integration tests. Key auth with the dev key from scripts/dev-keys.sh.
-FROM docker.io/library/debian:bookworm-slim
+FROM docker.io/library/debian:trixie-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openssh-server python3 \
     && rm -rf /var/lib/apt/lists/* \
