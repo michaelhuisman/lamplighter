@@ -2,7 +2,7 @@
 # Stages: system (OS + runtime dependencies) -> dev-deps (+ tooling) -> dev (+ code, tests)
 #                                            -> runtime (+ code; default target)
 # Dependencies come before the code, so a code change does not trigger a pip install.
-FROM docker.io/library/python:3.12-slim AS system
+FROM docker.io/library/python:3.13-slim AS system
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

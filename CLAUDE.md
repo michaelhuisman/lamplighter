@@ -8,7 +8,7 @@ Names: compose project and image `lamplighter`, env prefix `LAMPLIGHTER_`, paths
 
 ## Stack (pinned, do not deviate without discussion)
 
-- Python 3.12
+- Python 3.13
 - FastAPI + uvicorn (API)
 - Jinja2 + htmx for the UI (server-rendered; htmx vendored, no Node toolchain)
 - prometheus-client (metrics), httpx (webhooks)
@@ -51,7 +51,7 @@ compose.dev.yml    # dev: postgres, ssh-target, keycloak, openbao, git-http, web
 ## Commands
 
 Containers run with Podman (`podman compose`), not with Docker Desktop. Tooling runs in
-the `dev` container (Python 3.12, source code mounted); no local 3.12 is needed.
+the `dev` container (Python 3.13, source code mounted); no local 3.13 is needed.
 
 ```bash
 # dev environment (once: scripts/dev-keys.sh)

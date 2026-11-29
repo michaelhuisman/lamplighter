@@ -217,7 +217,7 @@ services:
 
   # Receives webhooks; tests read /received and can force failures via /fail.
   webhook-sink:
-    image: docker.io/library/python:3.12-slim
+    image: docker.io/library/python:3.13-slim
     command: ["python", "/sink/server.py"]
     volumes:
       - ./dev/webhook-sink:/sink:ro
