@@ -68,3 +68,11 @@ COPY migrations ./migrations
 COPY app ./app
 RUN chmod -R a+rX /app
 USER app
+# Build info for /ui/about, from CI (last, so a new value does not invalidate the cache
+# of the layers above).
+ARG BUILD_VERSION=dev
+ARG BUILD_COMMIT=
+ARG BUILD_DATE=
+ENV LAMPLIGHTER_BUILD_VERSION=${BUILD_VERSION} \
+    LAMPLIGHTER_BUILD_COMMIT=${BUILD_COMMIT} \
+    LAMPLIGHTER_BUILD_DATE=${BUILD_DATE}

@@ -15,10 +15,11 @@ from fastapi.responses import HTMLResponse, Response
 from app.api.deps import SessionDep
 from app.api.schemas import LaunchIn, ScheduleIn, TemplateIn
 from app.core.auth import Principal
+from app.core.config import get_settings
 from app.models import Credential, Inventory, Project, Schedule, Template
 from app.models.run import RunStatus
 from app.scheduler.trigger import build_trigger, next_fire_time
-from app.services import categories, crud, dashboard, runs, schedules
+from app.services import about, categories, crud, dashboard, runs, schedules
 from app.services import templates as template_service
 from app.services.errors import ServiceError
 from app.ui.common import (
@@ -52,6 +53,11 @@ def dashboard_page(request: Request, session: SessionDep, user: CanRead) -> HTML
     # htmx refreshes only the panels.
     partial = request.headers.get("HX-Request") == "true"
     return render(request, "_dashboard.html" if partial else "dashboard.html", user, d=data)
+
+
+@router.get("/about", response_class=HTMLResponse)
+def about_page(request: Request, session: SessionDep, user: CanRead) -> HTMLResponse:
+    return render(request, "about.html", user, a=about.build(session, get_settings()))
 
 
 @router.get("/runs", response_class=HTMLResponse)

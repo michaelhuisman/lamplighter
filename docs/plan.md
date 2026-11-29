@@ -259,6 +259,9 @@ GET   /ui/...                           server-rendered UI (Jinja2 + htmx)
 | `LAMPLIGHTER_RETENTION_HOUR_UTC`        | `3`                                      |
 | `LAMPLIGHTER_REAPER_GRACE_S`            | `120`                                    |
 | `LAMPLIGHTER_REAPER_INTERVAL_S`         | `60`                                     |
+| `LAMPLIGHTER_BUILD_VERSION`             | `dev` (set in the image by CI)           |
+| `LAMPLIGHTER_BUILD_COMMIT`              | — (set in the image by CI)               |
+| `LAMPLIGHTER_BUILD_DATE`                | — (set in the image by CI)               |
 
 ## Dev environment (`compose.dev.yml`)
 
@@ -631,6 +634,17 @@ pinned to a commit SHA:
 - Runs of a deleted template show their kept name with "(deleted)", cannot be relaunched,
   and keep counting in the metrics and retention archive under that name. A run that is
   still queued when its template disappears (a race) ends as `error`.
+
+## About page
+
+- `/ui/about` (`read`, via "About" in the user menu; `app/services/about.py`): the version,
+  commit and build time with links to the release and the commit on GitHub, the versions of
+  Python, ansible-core, ansible-runner and PostgreSQL, and the image's standard collections
+  (from their `MANIFEST.json`).
+- The build info comes from CI: the `image` job passes `BUILD_VERSION` (the tag without
+  `v`, or `main`), `BUILD_COMMIT` and `BUILD_DATE` (the same time as the
+  `org.opencontainers.image.created` label) as build args, and the runtime stage turns them
+  into `LAMPLIGHTER_BUILD_*`. Local builds show `dev`.
 
 ## Phase 6 — Kubernetes (Helm)
 
