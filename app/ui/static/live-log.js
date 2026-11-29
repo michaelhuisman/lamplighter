@@ -45,4 +45,39 @@
     es.close();
   });
   follow.addEventListener("change", () => { if (follow.checked) log.scrollTop = log.scrollHeight; });
+
+  // Copy the log as plain text. navigator.clipboard needs a secure context (https or
+  // localhost); otherwise fall back to selecting the text and execCommand.
+  const copy = document.getElementById("copy-log");
+  const copyFallback = (text) => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    if (!ok) throw new Error("copy failed");
+  };
+  let resetTimer;
+  const flash = (label) => {
+    copy.textContent = label;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+  };
+  copy.addEventListener("click", async () => {
+    const text = log.textContent;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        copyFallback(text);
+      }
+      flash("Copied");
+    } catch {
+      flash("Copy failed");
+    }
+  });
 })();

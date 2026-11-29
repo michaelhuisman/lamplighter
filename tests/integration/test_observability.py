@@ -247,6 +247,7 @@ def test_ui_pages_render(ui: httpx.Client, env: Env) -> None:
         assert resp.status_code == 200, path
         assert "<!doctype html>" in resp.text.lower(), path
     assert template["name"] in ui.get("/templates").text
+    assert 'id="copy-log"' in ui.get(f"/runs/{run['id']}").text
     assert httpx.get(f"{API_URL}/", follow_redirects=False).headers["location"] == "/ui/dashboard"
 
 
